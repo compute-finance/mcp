@@ -60,6 +60,25 @@ afterEach(() => {
 });
 
 describe("getCatalogPrices", () => {
+  it("SHOULD price a catalog-only model without a family AND warn only for a missing index family", async (t) => {
+    const warnings = t.mock.method(process.stderr, "write", () => true);
+    mockCatalog({ models: [wireModel({ family: null, indexMember: false })] });
+
+    const [model] = await getCatalogPrices();
+
+    assert.equal(model.base_input_usd_per_million, 0.4);
+    assert.equal(model.base_output_usd_per_million, 1.6);
+    assert.equal(model.family, "");
+    assert.equal(warnings.mock.callCount(), 0);
+
+    _resetOracleCache();
+    mockCatalog({ models: [wireModel({ family: null, indexMember: true })] });
+    await getIndexPrices();
+
+    assert.equal(warnings.mock.callCount(), 1);
+    assert.match(String(warnings.mock.calls[0].arguments[0]), /missing required family/);
+  });
+
   it("SHOULD read the price the catalogue currently publishes", async () => {
     mockCatalog({ models: [wireModel()] });
     const [m] = await getCatalogPrices();

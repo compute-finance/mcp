@@ -320,7 +320,7 @@ interface WireCatalogModel {
 function adaptCatalogModel(m: WireCatalogModel): ModelPrice | null {
   const price = m.currentPrice;
   if (typeof m.modelKey !== "string" || !m.modelKey || !price) return null;
-  if (!m.family) {
+  if (m.indexMember === true && !m.family) {
     warnDriftOnce(
       `family:${m.modelKey}`,
       `catalog model ${m.modelKey} missing required family field — upstream schema drift`,
